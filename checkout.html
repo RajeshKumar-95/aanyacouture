@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Checkout | Aanya Couture</title>
+  
+  <link rel="stylesheet" href="css/global.css">
+  <link rel="stylesheet" href="css/components.css">
+
+  <style>
+    .checkout-container {
+      display: grid;
+      grid-template-columns: 1.5fr 1fr;
+      gap: 3rem;
+      margin-top: 4rem;
+      margin-bottom: 4rem;
+    }
+
+    .checkout-form {
+      background: var(--white);
+      padding: 2rem;
+      border-radius: 8px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .form-group {
+      margin-bottom: 1.5rem;
+    }
+
+    .form-label {
+      display: block;
+      margin-bottom: 0.5rem;
+      font-weight: 500;
+    }
+
+    .form-input {
+      width: 100%;
+      padding: 0.8rem;
+      border: 1px solid #ccc;
+      border-radius: 4px;
+      font-family: var(--font-body);
+    }
+
+    .order-summary {
+      background: #f9f9f9;
+      padding: 2rem;
+      border-radius: 8px;
+      height: fit-content;
+    }
+
+    .summary-item {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 1rem;
+      padding-bottom: 1rem;
+      border-bottom: 1px solid #eee;
+    }
+
+    @media (max-width: 768px) {
+      .checkout-container {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div id="navbar-container"></div>
+
+  <main class="container checkout-container">
+    <div class="checkout-form fade-in">
+      <h2 style="color: var(--primary-color); margin-bottom: 2rem;">Shipping Details</h2>
+      <form id="shipping-form" onsubmit="processCheckout(event)">
+        <div class="form-group">
+          <label class="form-label">Full Name</label>
+          <input type="text" class="form-input" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Email Address</label>
+          <input type="email" class="form-input" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Address</label>
+          <textarea class="form-input" rows="3" required></textarea>
+        </div>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+          <div class="form-group">
+            <label class="form-label">City</label>
+            <input type="text" class="form-input" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Pin Code</label>
+            <input type="text" class="form-input" required>
+          </div>
+        </div>
+        <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 1rem; padding: 1rem;">Proceed to Payment</button>
+      </form>
+    </div>
+
+    <div class="order-summary fade-in" id="summary-container" style="animation-delay: 0.2s;">
+      <!-- JavaScript injected summary -->
+    </div>
+  </main>
+
+  <div id="footer-container"></div>
+
+  <script src="js/data.js"></script>
+  <script src="js/cart.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/checkout.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const summaryContainer = document.getElementById('summary-container');
+      const items = getCartItems();
+      
+      if (items.length === 0) {
+        window.location.href = 'cart.html';
+        return;
+      }
+
+      let html = `<h3 style="margin-bottom: 2rem;">Order Summary</h3>`;
+      
+      items.forEach(item => {
+        html += `
+          <div class="summary-item">
+            <div>
+              <strong>${item.name}</strong> <br>
+              <small>Qty: ${item.quantity}</small>
+            </div>
+            <div>₹${(item.price * item.quantity).toLocaleString('en-IN')}</div>
+          </div>
+        `;
+      });
+
+      const total = getCartTotal();
+
+      html += `
+        <div class="summary-item" style="border:none; font-size: 1.2rem; margin-top: 1rem; color: var(--primary-color);">
+          <strong>Total</strong>
+          <strong>₹${total.toLocaleString('en-IN')}</strong>
+        </div>
+      `;
+
+      summaryContainer.innerHTML = html;
+    });
+  </script>
+</body>
+</html>

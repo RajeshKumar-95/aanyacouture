@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Shop All Collection | Aanya Couture</title>
+  <meta name="description" content="Shop all premium Indian ethnic wear from Aanya Couture. Browse our full catalog of sarees, lehengas, and designer outfits.">
+  
+  <link rel="stylesheet" href="css/global.css">
+  <link rel="stylesheet" href="css/components.css">
+
+  <style>
+    .shop-header {
+      background-color: var(--primary-color);
+      color: var(--white);
+      padding: 4rem 0;
+      text-align: center;
+    }
+    
+    .shop-header h1 {
+      color: var(--secondary-color);
+    }
+
+    .filters {
+      display: flex;
+      justify-content: center;
+      gap: 1rem;
+      margin-bottom: 3rem;
+      flex-wrap: wrap;
+    }
+
+    .filter-btn {
+      padding: 0.5rem 1.5rem;
+      border: 1px solid var(--primary-color);
+      background: transparent;
+      color: var(--primary-color);
+      cursor: pointer;
+      border-radius: 20px;
+      font-family: var(--font-body);
+      font-weight: 500;
+      transition: var(--transition);
+    }
+
+    .filter-btn.active, .filter-btn:hover {
+      background: var(--primary-color);
+      color: var(--white);
+    }
+  </style>
+</head>
+<body>
+
+  <div id="navbar-container"></div>
+
+  <section class="shop-header">
+    <div class="container">
+      <h1>Our Collection</h1>
+      <p>Discover the finest artisanship and ethnic brilliance.</p>
+    </div>
+  </section>
+
+  <section class="container py-4 fade-in">
+    <div class="filters" id="filters">
+      <button class="filter-btn active" data-filter="All">All</button>
+      <button class="filter-btn" data-filter="Sarees">Sarees</button>
+      <button class="filter-btn" data-filter="Lehengas">Lehengas</button>
+      <button class="filter-btn" data-filter="Kurtas">Kurtas</button>
+    </div>
+
+    <div class="product-grid" id="shop-products">
+      <!-- Products injected via JS -->
+    </div>
+  </section>
+
+  <div id="footer-container"></div>
+
+  <script src="js/data.js"></script>
+  <script src="js/cart.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const container = document.getElementById('shop-products');
+      const buttons = document.querySelectorAll('.filter-btn');
+      
+      function renderProducts(category = 'All') {
+        let items = getAllProducts();
+        if (category !== 'All') {
+          items = items.filter(p => p.category === category);
+        }
+        
+        let html = '';
+        if (items.length === 0) {
+          html = '<p style="grid-column: 1/-1; text-align: center;">No products found in this category.</p>';
+        } else {
+          items.forEach(product => {
+            html += createProductCard(product);
+          });
+        }
+        container.innerHTML = html;
+      }
+
+      // Check URL params for category pre-selection
+      const urlParams = new URLSearchParams(window.location.search);
+      const catParam = urlParams.get('cat');
+      
+      if (catParam) {
+        buttons.forEach(btn => btn.classList.remove('active'));
+        const targetBtn = Array.from(buttons).find(b => b.dataset.filter === catParam);
+        if (targetBtn) targetBtn.classList.add('active');
+        renderProducts(catParam);
+      } else {
+        renderProducts();
+      }
+
+      // Event listeners for filters
+      buttons.forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          buttons.forEach(b => b.classList.remove('active'));
+          e.target.classList.add('active');
+          renderProducts(e.target.dataset.filter);
+        });
+      });
+    });
+  </script>
+</body>
+</html>

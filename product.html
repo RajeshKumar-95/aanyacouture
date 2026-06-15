@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Product Details | Aanya Couture</title>
+  <meta name="description" content="View intricate details, pricing, and sizing for this premium Indian ethnic apparel from Aanya Couture.">
+  
+  <link rel="stylesheet" href="css/global.css">
+  <link rel="stylesheet" href="css/components.css">
+
+  <style>
+    .product-detail-container {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4rem;
+      margin-top: 4rem;
+      margin-bottom: 4rem;
+    }
+
+    .pd-image {
+      border-radius: 8px;
+      box-shadow: var(--shadow-md);
+      overflow: hidden;
+    }
+
+    .pd-image img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .pd-info {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .pd-category {
+      color: var(--text-light);
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      font-size: 0.9rem;
+      margin-bottom: 1rem;
+    }
+
+    .pd-title {
+      font-size: 2.5rem;
+      color: var(--primary-color);
+      margin-bottom: 1rem;
+      line-height: 1.2;
+    }
+
+    .pd-price {
+      font-size: 2rem;
+      color: var(--secondary-color);
+      font-weight: 700;
+      margin-bottom: 1.5rem;
+    }
+
+    .pd-description {
+      font-size: 1.1rem;
+      color: var(--text-light);
+      margin-bottom: 2rem;
+    }
+
+    .pd-actions {
+      display: flex;
+      gap: 1rem;
+      align-items: center;
+    }
+
+    .quantity-select {
+      padding: 0.8rem;
+      font-size: 1rem;
+      border: 1px solid #ccc;
+      border-radius: 4px;
+      outline: none;
+    }
+
+    @media (max-width: 768px) {
+      .product-detail-container {
+        grid-template-columns: 1fr;
+        gap: 2rem;
+        margin-top: 2rem;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div id="navbar-container"></div>
+
+  <main class="container fade-in" id="main-content">
+    <!-- Content injected via JS -->
+  </main>
+
+  <div id="footer-container"></div>
+
+  <script src="js/data.js"></script>
+  <script src="js/cart.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const urlParams = new URLSearchParams(window.location.search);
+      const id = urlParams.get('id');
+      const product = getProductById(id);
+      
+      const container = document.getElementById('main-content');
+      
+      if (!product) {
+        container.innerHTML = '<div style="text-align:center; padding: 5rem 0;"><h2>Product not found</h2><a href="shop.html" class="btn btn-primary mt-2">Back to Shop</a></div>';
+        return;
+      }
+
+      // Update page title/SEO dynamically
+      document.title = `${product.name} | Aanya Couture`;
+      document.querySelector('meta[name="description"]').setAttribute("content", product.description);
+
+      container.innerHTML = `
+        <div class="product-detail-container">
+          <div class="pd-image">
+            <img src="${product.image}" alt="${product.name}">
+          </div>
+          <div class="pd-info">
+            <div class="pd-category">${product.category}</div>
+            <h1 class="pd-title">${product.name}</h1>
+            <div class="pd-price">₹${product.price.toLocaleString('en-IN')}</div>
+            <p class="pd-description">${product.description}</p>
+            
+            <div class="pd-actions">
+              <input type="number" id="qty" class="quantity-select" value="1" min="1" max="10">
+              <button class="btn btn-primary" style="flex-grow: 1;" onclick="addCurrentToCart()">Add to Cart</button>
+            </div>
+            
+            <div style="margin-top: 2rem; padding-top: 2rem; border-top: 1px solid #eee;">
+              <p>✓ 100% Supreme Quality</p>
+              <p>✓ Free delivery across India</p>
+              <p>✓ Secured Payment via Razorpay</p>
+            </div>
+          </div>
+        </div>
+      `;
+
+      // Global function to add current item logic
+      window.addCurrentToCart = function() {
+        const qty = parseInt(document.getElementById('qty').value) || 1;
+        addToCart(product.id, qty);
+      };
+    });
+  </script>
+</body>
+</html>
